@@ -1,0 +1,10 @@
+{
+  "name": "crunchyroll",
+  "version": "1.0.0",
+  "description": "Streaming platform clone for DevOps practice",
+  "scripts": {
+    "install-all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev": "docker-compose up",
+    "build": "cd frontend && npm run build && cd ../backend && npm run build"
+  }
+}

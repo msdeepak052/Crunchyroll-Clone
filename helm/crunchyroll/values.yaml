@@ -1,0 +1,108 @@
+# Default values for crunchyroll
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+namespace: crunchyroll
+
+# Backend configuration
+backend:
+  name: backend
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/your-username/crunchyroll/backend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 5000
+    targetPort: 5000
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+  env:
+    NODE_ENV: production
+    PORT: "5000"
+  healthCheck:
+    enabled: true
+    path: /health
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+# Frontend configuration
+frontend:
+  name: frontend
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/your-username/crunchyroll/frontend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+  env:
+    REACT_APP_API_URL: "http://backend:5000"
+  healthCheck:
+    enabled: true
+    path: /
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  host: crunchyroll.yourdomain.com
+  tls:
+    enabled: false
+    secretName: crunchyroll-tls
+  paths:
+    - path: /api
+      pathType: Prefix
+      backend: backend
+    - path: /
+      pathType: Prefix
+      backend: frontend
+
+# Image pull secrets for private registries
+imagePullSecrets:
+  - name: gitlab-registry
+
+# Service Account
+serviceAccount:
+  create: true
+  name: crunchyroll-sa
+
+# ConfigMap
+configMap:
+  enabled: true
+  data:
+    NODE_ENV: "production"
+    REACT_APP_API_URL: "http://backend:5000"

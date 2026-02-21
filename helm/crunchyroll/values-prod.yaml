@@ -1,0 +1,44 @@
+# Production environment values
+namespace: crunchyroll
+
+backend:
+  replicaCount: 3
+  image:
+    tag: latest
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+
+frontend:
+  replicaCount: 3
+  image:
+    tag: latest
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+
+ingress:
+  enabled: true
+  host: crunchyroll.yourdomain.com
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  tls:
+    enabled: true
+    secretName: crunchyroll-tls

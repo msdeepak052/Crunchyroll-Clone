@@ -1,0 +1,31 @@
+🎌 Crunchyroll has been deployed successfully!
+
+Release Name: {{ .Release.Name }}
+Namespace: {{ .Values.namespace }}
+
+1. Get the application URL:
+{{- if .Values.ingress.enabled }}
+  http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}
+{{- else }}
+  export POD_NAME=$(kubectl get pods --namespace {{ .Values.namespace }} -l "app={{ .Values.frontend.name }}" -o jsonpath="{.items[0].metadata.name}")
+  kubectl --namespace {{ .Values.namespace }} port-forward $POD_NAME 8080:80
+  echo "Visit http://127.0.0.1:8080 to use your application"
+{{- end }}
+
+2. Check the status of your deployment:
+  kubectl get all -n {{ .Values.namespace }}
+
+3. View backend logs:
+  kubectl logs -f deployment/{{ .Values.backend.name }} -n {{ .Values.namespace }}
+
+4. View frontend logs:
+  kubectl logs -f deployment/{{ .Values.frontend.name }} -n {{ .Values.namespace }}
+
+5. Check HPA status:
+  kubectl get hpa -n {{ .Values.namespace }}
+
+6. Access backend API directly:
+  kubectl port-forward svc/{{ .Values.backend.name }} 5000:5000 -n {{ .Values.namespace }}
+  curl http://localhost:5000/api/anime
+
+Happy streaming! 🍿
